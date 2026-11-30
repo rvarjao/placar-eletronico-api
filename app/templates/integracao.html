@@ -42,14 +42,14 @@ Estou desenvolvendo um projeto escolar do 2º ano de Desenvolvimento de Sistemas
 Analise o código que disponibilizei, identifique a arquitetura e proponha um plano breve. Depois implemente a integração no projeto existente, preservando identidade visual, funcionalidades e regras da modalidade. Não recrie o sistema nem altere a API centralizada.
 
 ## Contrato da API publicada
-URL base: https://rvarjao.pythonanywhere.com/api
+URL base: https://rvarjao.pythonanywhere.com
 Use Authorization: Bearer TOKEN_DO_GRUPO e Content-Type: application/json nas requisições com corpo. O professor fornece o token individual; nunca peça que eu cole o token real na conversa, nem publique esse segredo no GitHub.
 
-Endpoints (relativos à URL base):
-- GET /placares: lista os placares cadastrados (200).
-- POST /placares/criar: cria um placar (201). Corpo: {"nome_equipe_a":"Equipe A","nome_equipe_b":"Equipe B","modalidade":"volei"}.
-- GET /placares/{id}: consulta um placar (200).
-- PATCH /placares/{id}: atualiza campos específicos (200). Exemplo: {"pontos_a":21,"pontos_b":18,"status":"em_andamento","tempo_partida":600}.
+Endpoints (caminhos completos no servidor):
+- GET /api/placares: lista os placares cadastrados (200).
+- POST /api/placares/criar: cria um placar (201). Corpo: {"nome_equipe_a":"Equipe A","nome_equipe_b":"Equipe B","modalidade":"volei"}.
+- GET /api/placares/{id}: consulta um placar (200).
+- PATCH /api/placares/{id}: atualiza campos específicos (200). Exemplo: {"pontos_a":21,"pontos_b":18,"status":"em_andamento","tempo_partida":600}.
 
 A criação retorna um objeto com id, grupo_id (atribuído automaticamente pelo servidor), nome_equipe_a, nome_equipe_b, modalidade, status, pontos_a, pontos_b e tempo_partida. Os valores iniciais são status "aguardando", pontos 0 e tempo 0. Os únicos campos aceitos pelo PATCH são pontos_a, pontos_b, status e tempo_partida. Pontos e tempo são inteiros não negativos; tempo em segundos. Status aceitos: aguardando, em_andamento, encerrado. Faça o mapeamento dos nomes e estados do meu sistema para esse contrato, sem inventar campos ou rotas.
 
@@ -83,13 +83,13 @@ Explique o plano, implemente as mudanças nos arquivos existentes e apresente os
       <section class="guide-section" id="documentacao" aria-labelledby="docs-title">
         <p class="eyebrow">Referência técnica</p><h2 id="docs-title">Contrato da API publicada.</h2>
         <div class="guide-panel">
-          <p>URL base: <code>https://rvarjao.pythonanywhere.com/api</code></p>
+          <p>URL base: <code>https://rvarjao.pythonanywhere.com</code></p>
           <p>Autenticação: <code>Authorization: Bearer TOKEN_DO_GRUPO</code>. Para enviar JSON, use <code>Content-Type: application/json</code>.</p>
-          <div class="guide-table" tabindex="0" role="region" aria-label="Endpoints da API"><table><thead><tr><th>Método</th><th>Rota relativa à URL base</th><th>Finalidade</th><th>Sucesso</th></tr></thead><tbody>
-            <tr><td>GET</td><td><code>/placares</code></td><td>Listar placares</td><td>200</td></tr>
-            <tr><td>POST</td><td><code>/placares/criar</code></td><td>Criar placar</td><td>201</td></tr>
-            <tr><td>GET</td><td><code>/placares/{id}</code></td><td>Consultar placar</td><td>200</td></tr>
-            <tr><td>PATCH</td><td><code>/placares/{id}</code></td><td>Alterar campos do placar</td><td>200</td></tr>
+          <div class="guide-table" tabindex="0" role="region" aria-label="Endpoints da API"><table><thead><tr><th>Método</th><th>Endpoint</th><th>Finalidade</th><th>Sucesso</th></tr></thead><tbody>
+            <tr><td>GET</td><td><code>/api/placares</code></td><td>Listar placares</td><td>200</td></tr>
+            <tr><td>POST</td><td><code>/api/placares/criar</code></td><td>Criar placar</td><td>201</td></tr>
+            <tr><td>GET</td><td><code>/api/placares/{id}</code></td><td>Consultar placar</td><td>200</td></tr>
+            <tr><td>PATCH</td><td><code>/api/placares/{id}</code></td><td>Alterar campos do placar</td><td>200</td></tr>
           </tbody></table></div>
           <h3>Criação (POST)</h3><pre><code>{
   "nome_equipe_a": "Equipe A",
@@ -115,7 +115,7 @@ Explique o plano, implemente as mudanças nos arquivos existentes e apresente os
           <p>Você pode testar diretamente do GitHub Pages ou de um servidor local, como <code>http://localhost:5500</code>.</p>
           <pre><code id="browser-code">// JavaScript no navegador — envie o token do grupo.
 // O operador informa o token na interface; não grave no código ou localStorage.
-const BASE = 'https://rvarjao.pythonanywhere.com/api';
+const BASE = 'https://rvarjao.pythonanywhere.com';
 let token = '';
 
 function configurarToken(valor) {
@@ -145,7 +145,7 @@ async function api(caminho, metodo = 'GET', dados) {
 
 // No botão de criação (apenas uma vez por partida):
 async function criarPartida() {
-  const placar = await api('/placares/criar', 'POST', {
+  const placar = await api('/api/placares/criar', 'POST', {
     nome_equipe_a: 'Meu grupo — Equipe A',
     nome_equipe_b: 'Meu grupo — Equipe B',
     modalidade: 'volei'
@@ -155,13 +155,13 @@ async function criarPartida() {
 
 // Use o ID já associado à partida.
 async function atualizarPartida(id) {
-  return api('/placares/' + id, 'PATCH', {
+  return api('/api/placares/' + id, 'PATCH', {
     pontos_a: 1, status: 'em_andamento'
   });
 }
 
 async function consultarPartida(id) {
-  return api('/placares/' + id);
+  return api('/api/placares/' + id);
 }
 
 // Ao sair da área de operação:
@@ -171,7 +171,7 @@ function desconectar() { token = ''; }</code></pre>
         <div class="guide-panel">
           <div class="guide-toolbar"><h3>JavaScript · Node.js</h3><button class="button primary copy-button" type="button" data-copy="js-code">Copiar código</button></div>
           <pre><code id="js-code">// Node.js 18+ (servidor). Nunca coloque o token no frontend público.
-const base = 'https://rvarjao.pythonanywhere.com/api';
+const base = 'https://rvarjao.pythonanywhere.com';
 const token = process.env.INTERCLASSE_TOKEN;
 if (!token) throw new Error('Configure INTERCLASSE_TOKEN no servidor');
 
@@ -191,7 +191,7 @@ async function api(caminho, metodo = 'GET', dados) {
 
 // Execute a criação apenas uma vez por partida; persista o id retornado.
 async function criarPartida() {
-  const placar = await api('/placares/criar', 'POST', {
+  const placar = await api('/api/placares/criar', 'POST', {
     nome_equipe_a: 'Meu grupo — Equipe A',
     nome_equipe_b: 'Meu grupo — Equipe B',
     modalidade: 'volei'
@@ -201,10 +201,10 @@ async function criarPartida() {
 
 // Use o ID que o seu sistema já armazenou.
 async function atualizarPartida(id) {
-  await api('/placares/' + id, 'PATCH', {
+  await api('/api/placares/' + id, 'PATCH', {
     pontos_a: 1, status: 'em_andamento'
   });
-  return api('/placares/' + id);
+  return api('/api/placares/' + id);
 }</code></pre>
         </div>
         <div class="guide-panel">
@@ -213,7 +213,7 @@ async function atualizarPartida(id) {
 import os
 import requests
 
-BASE = "https://rvarjao.pythonanywhere.com/api"
+BASE = "https://rvarjao.pythonanywhere.com"
 TOKEN = os.environ["INTERCLASSE_TOKEN"]
 
 def api(caminho, metodo="GET", dados=None):
@@ -227,7 +227,7 @@ def api(caminho, metodo="GET", dados=None):
 
 # Crie somente uma vez por partida e persista o ID no seu sistema.
 def criar_partida():
-    placar = api("/placares/criar", "POST", {
+    placar = api("/api/placares/criar", "POST", {
         "nome_equipe_a": "Meu grupo — Equipe A",
         "nome_equipe_b": "Meu grupo — Equipe B",
         "modalidade": "volei",
@@ -236,11 +236,11 @@ def criar_partida():
 
 # Use o ID já armazenado da sua própria partida.
 def atualizar_partida(id_placar):
-    api(f"/placares/{id_placar}", "PATCH", {
+    api(f"/api/placares/{id_placar}", "PATCH", {
         "pontos_a": 1,
         "status": "em_andamento",
     })
-    return api(f"/placares/{id_placar}")</code></pre>
+    return api(f"/api/placares/{id_placar}")</code></pre>
         </div>
         <p>Para os exemplos Node.js e Python, configure <code>INTERCLASSE_TOKEN</code> como variável de ambiente ou segredo do servidor. Os exemplos definem funções; adapte e chame-as nos eventos do seu projeto, armazenando o ID da criação. Não execute uma nova criação a cada atualização.</p>
       </section>
