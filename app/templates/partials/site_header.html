@@ -1,8 +1,8 @@
   <header class="site-header">
-    <a class="brand" href="{{ url_for('inicio') }}" aria-label="Projeto Interclasse 2026">
+    <a class="brand" href="{{ url_for('inicio') }}" aria-label="{% if request.endpoint == 'inicio' %}1° Jogos Internos do Colégio Sinerge{% else %}Projeto Interclasse 2026{% endif %}">
       <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Colégio Sinerge">
       <span></span>
-      <strong>Projeto<br>Interclasse</strong>
+      <strong>{% if request.endpoint == 'inicio' %}1° Jogos Internos<br>do Colégio Sinerge{% else %}Projeto<br>Interclasse{% endif %}</strong>
     </a>
     <nav aria-label="Navegação principal">
       <a href="{{ url_for('inicio') }}#sobre">O projeto</a>
